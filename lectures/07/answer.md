@@ -57,7 +57,7 @@
     }
 ```
 
-- STEP 4 の apply の最後の行：Apply complete! Resources: 36 added, 0 changed, 0 destroyed.[0m
+- STEP 4 の apply の最後の行：Apply complete! Resources: 36 added, 0 changed, 0 destroyed.
 - STEP 4 の `cloudfront_distribution_id`：E35KZOYWLXC2P0
 - STEP 5 のログイン前の API の結果（`curl` の 1 行目）：HTTP/2 401
 - STEP 5 の Lambda のログ（STEP 5 の手順 7 のコマンドで表示された行）：
@@ -114,7 +114,7 @@
 - 変更の前後の結果（同じ質問での違い）：質問は「AIエンジニアリングとは何か、2文で説明して」．画面を通さずに Lambda を直接呼んで（`aws lambda invoke`）同じ質問を送った．
   - 変更前（us.amazon.nova-lite-v1:0）：入力 14／出力 82 トークン，実行時間 925 ms．回答「AIエンジニアリングは、人工知能技術を開発、実装、および維持するためのシステムとプロセスを設計・構築する工学分野です。この分野は、データサイエンス、機械学習、ソフトウェアエンジニアリングの原則を組み合わせて、実用的で信頼性の高いAIシステム…」
   - 変更後（us.amazon.nova-micro-v1:0）：入力 14／出力 95 トークン，実行時間 2717 ms（コールドスタートを含む）．回答「AIエンジニアリングは、人工知能（AI）システムを設計、開発、実装、および維持するためのプロセスを指します。この分野では、データの収集と処理、機械学習アルゴリズムの適用、モデルのトレーニング、そして最終的なシステムのテストと監視が行なわれ、…」
-  - apply の結果：Apply complete! Resources: 0 added, 1 changed, 0 destroyed.[0m
+  - apply の結果：Apply complete! Resources: 0 added, 1 changed, 0 destroyed.
   - ログの `Using model:` の行が変わったので，変更が公開版に反映されたことを確かめられた．どちらも 2 文で答え，内容の大きな差はなかった．
   - 変更直後の 1 回目は，Lambda の設定が変わって新しい実行環境が起動する（コールドスタート）ため，実行時間はそのぶん長くなる．モデルの速さを比べるには，同じ条件（温まった状態）で何回か測る必要がある．
 - 戻し方と、戻した結果：`terraform.tfvars` の `model_id` を `us.amazon.nova-lite-v1:0` に書き直し（Git に入っていないので手で戻す），plan → apply した．plan の最後の行は「Plan: 0 to add, 1 to change, 0 to destroy.」．戻したあと，同じ質問でログの `Using model:` が us.amazon.nova-lite-v1:0 になったことを確かめた．
@@ -130,5 +130,5 @@
 ## 片付け
 
 - 片付けの状況：済
-- `terraform destroy` の最後の行：Apply complete! Resources: 0 added, 0 changed, 36 destroyed.[0m（`terraform plan -destroy -out=destroy.tfplan` で「36 to destroy」だけであることを読んでから，その plan を apply した）
-- state 用のバケットの削除（`delete-state-bucket.sh` の最後の行。バケット名に含まれるアカウント ID は伏せます）：削除するには、バケット名を入力してください: Versions: 15 件を削除しました。
+- `terraform destroy` の最後の行：Apply complete! Resources: 0 added, 0 changed, 36 destroyed.（`terraform plan -destroy -out=destroy.tfplan` で「36 to destroy」だけであることを読んでから，その plan を apply した）
+- state 用のバケットの削除（`delete-state-bucket.sh` の最後の行。バケット名に含まれるアカウント ID は伏せます）：バケット simplechat-tfstate-<ACCOUNT_ID>-us-east-1 を削除しました。
