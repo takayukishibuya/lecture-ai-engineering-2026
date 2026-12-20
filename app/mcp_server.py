@@ -13,6 +13,8 @@
 """
 
 import argparse
+import json
+import random
 
 from mcp.server.mcpserver import MCPServer
 
@@ -28,6 +30,48 @@ server = MCPServer(
 server.tool()(tools.search_glossary)
 
 # TODO(宿題・基礎): get_lecture_summary も公開しよう
+
+# 宿題（実装）: 範囲外の回を「例外」にするか「メッセージを返す」かを切り替える（比較用）
+RAISE_ON_OUT_OF_RANGE = False
+
+
+def _quiz_lectures() -> list[int]:
+    """クイズを作れる回（用語集に用語がある回）の番号を、小さい順に返す。"""
+    return sorted({e["lecture"] for e in tools.load_glossary()})
+
+
+def make_quiz(lecture: int) -> str:
+    """指定した回（1始まりの整数）の用語から確認問題を1問作り、問題と答えを返す。
+
+    「第2回の確認問題を出して」「第3回の復習クイズがほしい」のように、
+    ある回の確認問題・復習問題を求められたときに使う。lecture には回の番号を入れる。
+    返り値の question を出題し、answer（用語集の定義）を答えとして示す。
+    回が範囲外のときは、作れる回を案内する文を返すので、それを利用者にそのまま伝える。
+    """
+    available = _quiz_lectures()
+    names = "、".join(f"第{n}回" for n in available)
+    if lecture < 1 or lecture > max(available):
+        message = (
+            f"第{lecture}回はこの講座の範囲外のため、クイズを作れません。"
+            f"lecture には {names} のどれかを指定してください。"
+        )
+    elif lecture not in available:
+        message = (
+            f"第{lecture}回の用語は、用語集にまだ登録されていないため、クイズを作れません。"
+            f"クイズを作れる回: {names}"
+        )
+    else:
+        term = random.choice([e for e in tools.load_glossary() if e["lecture"] == lecture])
+        return json.dumps(
+            {"question": f"「{term['term']}」の意味は？", "answer": term["definition"], "lecture": lecture},
+            ensure_ascii=False,
+        )
+    if RAISE_ON_OUT_OF_RANGE:
+        raise ValueError(message)
+    return message
+
+
+server.tool()(make_quiz)
 
 
 def main() -> None:
